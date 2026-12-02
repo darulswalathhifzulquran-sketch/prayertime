@@ -100,6 +100,7 @@ function Index() {
     if (city) return {
       id: `city:${state.id}:${district.id}:${city.toLowerCase()}`,
       address: `${city}, ${district.name}, ${state.name}, India`,
+      ...(district.lat !== undefined && district.lng !== undefined ? { hintLat: district.lat, hintLng: district.lng } : {}),
     };
     if (district.lat !== undefined && district.lng !== undefined) {
       return { id: district.id, lat: district.lat, lng: district.lng };
