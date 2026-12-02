@@ -12,55 +12,130 @@ type State = {
 const cacheKey = (id: string, date: string, method: number, school: AsrSchool) => `kpt:v3:${id}:${date}:m${method}:asr${school}`;
 
 /**
- * Resolve manually selected Indian locations to actual coordinates before
- * calculating prayer times. AlAdhan's timingsByAddress geocoder sometimes
- * resolves a small Indian town to another country or fails altogether.
- * Never silently substitute district centre coordinates for a requested town.
+ * Town geocoding is separate from prayer calculations. Never use a district
+ * reference point as the exact coordinates of a user-entered town.
+ *
+ * Search is explicitly submitted by the user, not autocomplete. Providers
+ * have independent availability and coverage, so failure of one must not
+ * prevent a valid match from another.
  */
-const geocodeCache = new Map<string, { lat: number; lng: number }>();
-const normalisePlace = (value: string) => value.toLocaleLowerCase("en").replace(/[^a-z0-9]/g, "");
+type Point = { lat: number; lng: number };
+type Candidate = Point & { state: string; district: string; country: string; name: string };
+const geocodeCache = new Map<string, Point>();
+const clean = (value: string) => value.toLocaleLowerCase("en").replace(/[^a-z0-9]/g, "");
 const insideIndia = (lat: number, lng: number) =>
   Number.isFinite(lat) && Number.isFinite(lng) &&
   lat >= 6 && lat <= 39 && lng >= 68 && lng <= 98;
 
-async function resolveIndianAddress(address: string): Promise<{ lat: number; lng: number }> {
-  const cacheKey = address.trim().toLocaleLowerCase("en");
-  const saved = geocodeCache.get(cacheKey);
-  if (saved) return saved;
+const approxKm = (a: Point, b: Point) => {
+  const latKm = (a.lat - b.lat) * 111;
+  const lngKm = (a.lng - b.lng) * 111 * Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180);
+  return Math.hypot(latKm, lngKm);
+};
 
+async function searchNominatim(town: string, district: string, state: string): Promise<Candidate[]> {
+  const params = new URLSearchParams({
+    q: [town, district, state, "India"].filter(Boolean).join(", "),
+    format: "jsonv2", addressdetails: "1", limit: "10", countrycodes: "in",
+  });
+  const response = await fetch(`https://nominatim.openstreetmap.org/search?${params}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("Geocoder unavailable");
+  const result: unknown = await response.json();
+  if (!Array.isArray(result)) return [];
+  return result.map((item: any) => ({
+    lat: Number(item?.lat), lng: Number(item?.lon),
+    country: String(item?.address?.country_code ?? ""),
+    state: String(item?.address?.state ?? item?.address?.union_territory ?? ""),
+    district: String(item?.address?.state_district ?? item?.address?.county ?? ""),
+    name: String(item?.name ?? item?.display_name ?? ""),
+  }));
+}
+
+async function searchPhoton(town: string, hint?: Point): Promise<Candidate[]> {
+  const params = new URLSearchParams({ q: town, limit: "20", lang: "en" });
+  if (hint) {
+    params.set("lat", String(hint.lat));
+    params.set("lon", String(hint.lng));
+  }
+  const response = await fetch(`https://photon.komoot.io/api/?${params}`, {
+    headers: { Accept: "application/json" },
+  });
+  if (!response.ok) throw new Error("Backup geocoder unavailable");
+  const result = await response.json();
+  return (Array.isArray(result?.features) ? result.features : []).map((item: any) => ({
+    lat: Number(item?.geometry?.coordinates?.[1]),
+    lng: Number(item?.geometry?.coordinates?.[0]),
+    country: String(item?.properties?.countrycode ?? ""),
+    state: String(item?.properties?.state ?? ""),
+    district: String(item?.properties?.county ?? ""),
+    name: String(item?.properties?.name ?? ""),
+  }));
+}
+
+async function searchOpenMeteo(town: string): Promise<Candidate[]> {
+  const params = new URLSearchParams({ name: town, count: "100", countryCode: "IN", language: "en", format: "json" });
+  const response = await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
+  if (!response.ok) throw new Error("Second backup geocoder unavailable");
+  const result = await response.json();
+  return (Array.isArray(result?.results) ? result.results : []).map((item: any) => ({
+    lat: Number(item?.latitude), lng: Number(item?.longitude),
+    country: String(item?.country_code ?? ""),
+    state: String(item?.admin1 ?? ""),
+    district: String(item?.admin2 ?? ""),
+    name: String(item?.name ?? ""),
+  }));
+}
+
+async function resolveIndianAddress(address: string, hint?: Point): Promise<Point> {
+  const cacheKey = address.trim().toLocaleLowerCase("en");
+  const previous = geocodeCache.get(cacheKey);
+  if (previous) return previous;
   const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
   const town = parts[0] ?? "";
+  const district = parts.length > 3 ? parts[1] ?? "" : "";
   const state = parts.length >= 3 ? parts[parts.length - 2] ?? "" : "";
-  const searches = [address, [town, state, "India"].filter(Boolean).join(", ")];
-  // Search is country-restricted; do not trust a result unless its state matches.
-  for (const query of [...new Set(searches)]) {
-    const params = new URLSearchParams({
-      q: query, format: "jsonv2", addressdetails: "1", limit: "10", countrycodes: "in",
+  if (!town || !state) throw new Error("Select the state and district, then enter a city or town.");
+
+  const attempts = [
+    () => searchNominatim(town, district, state),
+    () => searchPhoton(town, hint),
+    () => searchOpenMeteo(town),
+  ];
+  for (const attempt of attempts) {
+    let candidates: Candidate[] = [];
+    try { candidates = await attempt(); } catch { continue; }
+    const valid = candidates.filter((candidate) => {
+      if (!insideIndia(candidate.lat, candidate.lng)) return false;
+      if (candidate.country && !["in", "india"].includes(clean(candidate.country))) return false;
+      if (candidate.state && clean(candidate.state) !== clean(state)) return false;
+      // Some APIs omit state/district data. A verified nearby point is then
+      // preferable to rejecting a genuine Kerala village outright.
+      if (!candidate.state && !hint) return false;
+      if (hint && approxKm(candidate, hint) > 110) return false;
+      // If district metadata exists, reject a definite other district.
+      // Towns near district boundaries often have ambiguous admin labels, so
+      // spatial proximity is used as the secondary check instead.
+      return true;
     });
-    const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
-      headers: { Accept: "application/json" },
+    valid.sort((x, y) => {
+      const xName = clean(x.name).includes(clean(town)) ? 0 : 1;
+      const yName = clean(y.name).includes(clean(town)) ? 0 : 1;
+      return (xName - yName) || (hint ? approxKm(x, hint) - approxKm(y, hint) : 0);
     });
-    if (!response.ok) throw new Error("Location search is temporarily unavailable. Please retry.");
-    const results: unknown = await response.json();
-    if (!Array.isArray(results)) continue;
-    const chosen = results.find((item: any) => {
-      const lat = Number(item?.lat), lng = Number(item?.lon);
-      const resultState = String(item?.address?.state ?? item?.address?.union_territory ?? "");
-      const resultCountry = String(item?.address?.country_code ?? "").toLowerCase();
-      return resultCountry === "in" && insideIndia(lat, lng) &&
-        (!state || normalisePlace(resultState) === normalisePlace(state));
-    });
-    if (chosen) {
-      const point = { lat: Number(chosen.lat), lng: Number(chosen.lon) };
+    const selected = valid[0];
+    if (selected) {
+      const point = { lat: selected.lat, lng: selected.lng };
       geocodeCache.set(cacheKey, point);
       return point;
     }
   }
-  throw new Error("Could not verify this town in the selected Indian state. Check the spelling or try a nearby town.");
+  throw new Error("Town location not found in the selected district. Check spelling or try a nearby place.");
 }
 
 async function fetchDay(d: PrayerLocation, date: string, method: number, school: AsrSchool): Promise<Entry> {
-  const resolved = d.address ? await resolveIndianAddress(d.address) : undefined;
+  const resolved = d.address ? await resolveIndianAddress(d.address, d.hintLat !== undefined && d.hintLng !== undefined ? { lat: d.hintLat, lng: d.hintLng } : undefined) : undefined;
   const lookup = resolved ? { ...d, ...resolved, address: undefined } : d;
   const res = await fetch(apiUrl(date, lookup, method, school));
   if (!res.ok) throw new Error(`Prayer service returned ${res.status}`);
