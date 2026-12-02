@@ -11,8 +11,58 @@ type State = {
 
 const cacheKey = (id: string, date: string, method: number, school: AsrSchool) => `kpt:v3:${id}:${date}:m${method}:asr${school}`;
 
+/**
+ * Resolve manually selected Indian locations to actual coordinates before
+ * calculating prayer times. AlAdhan's timingsByAddress geocoder sometimes
+ * resolves a small Indian town to another country or fails altogether.
+ * Never silently substitute district centre coordinates for a requested town.
+ */
+const geocodeCache = new Map<string, { lat: number; lng: number }>();
+const normalisePlace = (value: string) => value.toLocaleLowerCase("en").replace(/[^a-z0-9]/g, "");
+const insideIndia = (lat: number, lng: number) =>
+  Number.isFinite(lat) && Number.isFinite(lng) &&
+  lat >= 6 && lat <= 39 && lng >= 68 && lng <= 98;
+
+async function resolveIndianAddress(address: string): Promise<{ lat: number; lng: number }> {
+  const cacheKey = address.trim().toLocaleLowerCase("en");
+  const saved = geocodeCache.get(cacheKey);
+  if (saved) return saved;
+
+  const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
+  const town = parts[0] ?? "";
+  const state = parts.length >= 3 ? parts[parts.length - 2] ?? "" : "";
+  const searches = [address, [town, state, "India"].filter(Boolean).join(", ")];
+  // Search is country-restricted; do not trust a result unless its state matches.
+  for (const query of [...new Set(searches)]) {
+    const params = new URLSearchParams({
+      q: query, format: "jsonv2", addressdetails: "1", limit: "10", countrycodes: "in",
+    });
+    const response = await fetch(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
+      headers: { Accept: "application/json" },
+    });
+    if (!response.ok) throw new Error("Location search is temporarily unavailable. Please retry.");
+    const results: unknown = await response.json();
+    if (!Array.isArray(results)) continue;
+    const chosen = results.find((item: any) => {
+      const lat = Number(item?.lat), lng = Number(item?.lon);
+      const resultState = String(item?.address?.state ?? item?.address?.union_territory ?? "");
+      const resultCountry = String(item?.address?.country_code ?? "").toLowerCase();
+      return resultCountry === "in" && insideIndia(lat, lng) &&
+        (!state || normalisePlace(resultState) === normalisePlace(state));
+    });
+    if (chosen) {
+      const point = { lat: Number(chosen.lat), lng: Number(chosen.lon) };
+      geocodeCache.set(cacheKey, point);
+      return point;
+    }
+  }
+  throw new Error("Could not verify this town in the selected Indian state. Check the spelling or try a nearby town.");
+}
+
 async function fetchDay(d: PrayerLocation, date: string, method: number, school: AsrSchool): Promise<Entry> {
-  const res = await fetch(apiUrl(date, d, method, school));
+  const resolved = d.address ? await resolveIndianAddress(d.address) : undefined;
+  const lookup = resolved ? { ...d, ...resolved, address: undefined } : d;
+  const res = await fetch(apiUrl(date, lookup, method, school));
   if (!res.ok) throw new Error(`Prayer service returned ${res.status}`);
   const j = await res.json();
   const x = j?.data?.timings;
@@ -34,12 +84,12 @@ async function fetchDay(d: PrayerLocation, date: string, method: number, school:
     return time;
   };
   const timings = { Fajr: pick("Fajr"), Sunrise: pick("Sunrise"), Dhuhr: pick("Dhuhr"), Asr: pick("Asr"), Maghrib: pick("Maghrib"), Isha: pick("Isha") };
-  const resolvedCoordinates = Number.isFinite(metaLat) && Number.isFinite(metaLng)
-    && metaLat >= 6 && metaLat <= 39 && metaLng >= 68 && metaLng <= 98
+  const resolvedCoordinates = resolved ?? (Number.isFinite(metaLat) && Number.isFinite(metaLng)
+    && insideIndia(metaLat, metaLng)
       ? { lat: metaLat, lng: metaLng }
       : d.lat !== undefined && d.lng !== undefined
         ? { lat: d.lat, lng: d.lng }
-        : undefined;
+        : undefined);
   return { timings, fetchedAt: Date.now(), ...(resolvedCoordinates ? { resolvedCoordinates } : {}) };
 }
 
