@@ -1,14 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiUrl, istDateKey, type AsrSchool, type PrayerLocation, type Timings } from "@/lib/prayer";
 
-type CalculationDetails = { methodName?: string; fajrAngle?: number; ishaAngle?: number; ishaMinutes?: number };
-type Entry = { timings: Timings; fetchedAt: number; resolvedCoordinates?: { lat: number; lng: number }; calculation?: CalculationDetails };
+type Entry = { timings: Timings; fetchedAt: number; resolvedCoordinates?: { lat: number; lng: number } };
 type State = {
   today?: Timings | undefined; tomorrowFajr?: string | undefined; dateKey: string;
   fetchedAt?: number | undefined; fromCache: boolean; loading: boolean; error?: string | undefined;
   locationKey?: string;
   resolvedCoordinates?: { lat: number; lng: number };
-  calculation?: CalculationDetails;
 };
 
 const cacheKey = (id: string, date: string, method: number, school: AsrSchool) => `kpt:v3:${id}:${date}:m${method}:asr${school}`;
@@ -167,23 +165,7 @@ async function fetchDay(d: PrayerLocation, date: string, method: number, school:
       : d.lat !== undefined && d.lng !== undefined
         ? { lat: d.lat, lng: d.lng }
         : undefined);
-  // AlAdhan returns the actual calculation parameters in response metadata.
-  // Use these instead of assuming an angle for the selected method.
-  const methodMeta = j?.data?.meta?.method;
-  const params = methodMeta?.params ?? {};
-  const finiteNumber = (value: unknown): number | undefined => {
-    if (typeof value !== "number" && typeof value !== "string") return undefined;
-    if (value === null || String(value).trim() === "") return undefined;
-    const n = Number(value);
-    return Number.isFinite(n) ? n : undefined;
-  };
-  const calculation: CalculationDetails = {
-    ...(typeof methodMeta?.name === "string" ? { methodName: methodMeta.name } : {}),
-    ...(finiteNumber(params.Fajr) !== undefined ? { fajrAngle: finiteNumber(params.Fajr) } : {}),
-    ...(finiteNumber(params.Isha) !== undefined ? { ishaAngle: finiteNumber(params.Isha) } : {}),
-    ...(finiteNumber(params.IshaMinutes) !== undefined ? { ishaMinutes: finiteNumber(params.IshaMinutes) } : {}),
-  };
-  return { timings, fetchedAt: Date.now(), calculation, ...(resolvedCoordinates ? { resolvedCoordinates } : {}) };
+  return { timings, fetchedAt: Date.now(), ...(resolvedCoordinates ? { resolvedCoordinates } : {}) };
 }
 
 async function getDay(d: PrayerLocation, date: string, method: number, school: AsrSchool, force: boolean) {
@@ -224,7 +206,6 @@ export function usePrayerTimes(district: PrayerLocation | undefined, method: num
       setS({
         today: today.timings, tomorrowFajr, dateKey, locationKey, fetchedAt: today.fetchedAt, fromCache: today.fromCache,
         ...(today.resolvedCoordinates ? { resolvedCoordinates: today.resolvedCoordinates } : {}),
-        ...(today.calculation ? { calculation: today.calculation } : {}),
         loading: false, error: "err" in today ? "Could not refresh — showing saved times." : undefined,
       });
     } catch (e) {
@@ -253,7 +234,6 @@ export function usePrayerTimes(district: PrayerLocation | undefined, method: num
     today: current ? s.today : undefined,
     tomorrowFajr: current ? s.tomorrowFajr : undefined,
     resolvedCoordinates: current ? s.resolvedCoordinates : undefined,
-    calculation: current ? s.calculation : undefined,
     fetchedAt: current ? s.fetchedAt : undefined,
     error: current ? s.error : undefined,
     loading: !current || s.loading,
