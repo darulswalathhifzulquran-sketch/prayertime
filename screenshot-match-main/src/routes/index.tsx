@@ -167,6 +167,36 @@ function Index() {
 
   const next = now && displayedTimings ? nextPrayer(displayedTimings, istSecondsOfDay(now), tomorrowFajr) : null;
   const methodName = METHODS.find((m) => m.id === method)?.name ?? `Method ${method}`;
+  const locationMode = gps.location ? "gps" : city ? "city" : "district";
+  const locationModeTitle = locationMode === "gps"
+    ? "DEVICE GPS" : locationMode === "city" ? "MANUAL CITY SEARCH" : "DISTRICT REFERENCE";
+  const locationModeDescription = locationMode === "gps"
+    ? "Device coordinates · Accuracy depends on GPS signal"
+    : locationMode === "city"
+      ? "Verified town coordinates · Not device GPS"
+      : district.mode === "hq"
+        ? "District HQ reference point · Not your exact location"
+        : district.mode === "center"
+          ? "District geographic reference · Not your exact location"
+          : "District address reference · Not your exact location";
+  const locationDisplayName = locationMode === "gps" ? "Your device location"
+    : locationMode === "city" ? `${city}, ${district.name}, ${state.name}`
+    : `${district.name}, ${state.name}`;
+  const actualCoordinates = locationMode === "gps"
+    ? gps.location ? { lat: gps.location.latitude, lng: gps.location.longitude } : undefined
+    : locationMode === "city"
+      ? pt.resolvedCoordinates
+      : district.lat !== undefined && district.lng !== undefined
+        ? { lat: district.lat, lng: district.lng } : pt.resolvedCoordinates;
+  const formatCoordinate = (value: number, positive: string, negative: string) =>
+    `${Math.abs(value).toFixed(5)}° ${value >= 0 ? positive : negative}`;
+  const fajrAngleLabel = pt.calculation?.fajrAngle !== undefined
+    ? `${pt.calculation.fajrAngle}°` : "Not supplied by API";
+  const ishaAngleLabel = pt.calculation?.ishaAngle !== undefined
+    ? `${pt.calculation.ishaAngle}°`
+    : pt.calculation?.ishaMinutes !== undefined ? `${pt.calculation.ishaMinutes} min after Maghrib`
+    : "Not supplied by API";
+
 
   const chooseState = (id: string) => {
     const nextState = ORDERED_STATES.find((s) => s.id === id);
@@ -495,6 +525,49 @@ function Index() {
       </header>
 
       <main className="violet-premium awqaat-main mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
+        <section aria-label="Prayer timing source and calculation details" className="mx-auto w-full max-w-3xl overflow-hidden rounded-[1.6rem] border border-emerald-500/20 bg-background/85 p-4 shadow-sm backdrop-blur-xl dark:border-emerald-300/15 sm:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-extrabold tracking-[0.08em] text-emerald-800 dark:text-emerald-200">
+                  <LocateFixed className="h-3.5 w-3.5" /> {locationModeTitle}
+                </span>
+                <span className="text-xs text-muted-foreground">{pt.loading ? "Resolving location…" : pt.error && !pt.today ? "Location not resolved" : "Active prayer-time source"}</span>
+              </div>
+              <p className="mt-2 text-base font-bold text-foreground" dir="auto">{locationDisplayName}</p>
+              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{locationModeDescription}</p>
+              <p className="mt-2 font-mono text-xs tabular-nums text-foreground" dir="ltr">
+                {actualCoordinates
+                  ? `${formatCoordinate(actualCoordinates.lat, "N", "S")} · ${formatCoordinate(actualCoordinates.lng, "E", "W")}`
+                  : pt.loading ? "Locating coordinates…" : "Coordinates unavailable"}
+                {locationMode === "gps" && gps.location ? ` · ±${Math.round(gps.location.accuracy)} m` : ""}
+              </p>
+            </div>
+            <span className="rounded-lg border border-border/60 px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground">Asia/Kolkata · IST</span>
+          </div>
+          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border/60 pt-4 sm:grid-cols-4">
+            <div className="min-w-0 rounded-xl bg-muted/45 p-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Calculation method</p>
+              <p className="mt-1 break-words text-xs font-semibold text-foreground">{pt.calculation?.methodName || methodName}</p>
+            </div>
+            <div className="min-w-0 rounded-xl bg-muted/45 p-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Asr Madhab</p>
+              <p className="mt-1 text-xs font-semibold text-foreground">{school === 0 ? "Shafi’i (standard)" : "Hanafi"}</p>
+            </div>
+            <div className="min-w-0 rounded-xl bg-muted/45 p-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Fajr angle</p>
+              <p className="mt-1 text-xs font-semibold text-foreground">{pt.loading ? "Loading…" : fajrAngleLabel}</p>
+            </div>
+            <div className="min-w-0 rounded-xl bg-muted/45 p-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Isha angle / rule</p>
+              <p className="mt-1 text-xs font-semibold text-foreground">{pt.loading ? "Loading…" : ishaAngleLabel}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+            Prayer times are calculated estimates, not observed mosque announcements. Exact device GPS, manually resolved towns, and district references are different location sources.
+          </p>
+        </section>
+
         <section id="home" className={cn("glassy-hero awqaat-hero scroll-mt-24 relative mx-auto max-w-xl overflow-hidden rounded-[2rem] p-6 text-white shadow-soft sm:p-8", !showHome && "hidden")}>
           <div className="islamic-pattern absolute inset-0 opacity-60" aria-hidden />
           <div className="relative flex flex-col items-stretch gap-6">
@@ -505,7 +578,7 @@ function Index() {
               <p className="mb-6 text-xs opacity-70">
                 {localizeDigits(gps.location
                   ? `${gps.location.latitude.toFixed(4)}°N, ${gps.location.longitude.toFixed(4)}°E · GPS accuracy ±${Math.round(gps.location.accuracy)} m`
-                  : city ? `${city}, ${district.name}, ${state.name} · ${t("addressEstimate")}`
+                  : city ? (pt.resolvedCoordinates ? `${city}, ${district.name}, ${state.name} · Verified city coordinates (not GPS)` : `${city}, ${district.name}, ${state.name} · Resolving city coordinates`)
                   : district.lat !== undefined && district.lng !== undefined
                     ? `${state.name} · ${district.lat.toFixed(4)}°N, ${district.lng.toFixed(4)}°E · ${district.mode === "hq" ? t("hqReference") : t("districtCentre")}`
                     : `${district.name}, ${state.name} · ${t("addressEstimate")}`, lang)}
