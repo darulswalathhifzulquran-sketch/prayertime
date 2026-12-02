@@ -102,7 +102,7 @@ export function formatTime(hhmm: string, h12: boolean) {
 }
 
 /** Prayer lookup may use a verified reference point or a qualified Indian address. */
-export type PrayerLocation = { id: string; lat?: number; lng?: number; address?: string };
+export type PrayerLocation = { id: string; lat?: number; lng?: number; address?: string; hintLat?: number; hintLng?: number };
 export type AsrSchool = 0 | 1; // 0 = Shafi'i, 1 = Hanafi (AlAdhan convention)
 
 export function apiUrl(dateKey: string, location: PrayerLocation, method: number, school: AsrSchool) {
