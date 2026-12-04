@@ -297,7 +297,7 @@ function Index() {
           : null;
 
   return (
-    <div className={cn("awqaat-app min-h-screen bg-gradient-to-b from-emerald-50 via-background to-background pb-28 dark:from-emerald-950/20 dark:via-background dark:to-background", lang === "ar" && "awqaat-arabic-numerals")}>
+    <div className={cn("awqaat-app min-h-screen bg-background pb-28", lang === "ar" && "awqaat-arabic-numerals")}>
       <header className="awqaat-topbar sticky top-0 z-20 border-b border-white/30 bg-background/70 shadow-sm backdrop-blur-xl dark:border-white/10">
         <div className="awqaat-header-layout mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
           <div className="awqaat-header-brand flex min-w-0 items-center gap-2">
