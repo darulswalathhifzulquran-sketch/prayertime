@@ -2498,3 +2498,41 @@
   .awqaat-location-menu [cmdk-item] { font-size: 15px; }
   .awqaat-location-menu dd { font-size: 15px; }
 }
+
+
+/* JAMIA AWQAAT — reference midnight-blue for primary large panels (Dec 2026). */
+/* Match the supplied midnight-blue image: near-black navy at the top and
+   restrained indigo-blue depth toward the bottom, with a fine diagonal
+   light wash. Scoped to primary large sections; leave their inner controls,
+   navigation, clock, photography and accessibility behaviour unchanged. */
+.violet-premium {
+  --awqaat-panel-midnight:
+    linear-gradient(147deg, rgb(5 23 55 / 0%) 15%, rgb(3 28 72 / 18%) 60%, rgb(6 37 91 / 26%) 100%),
+    linear-gradient(165deg, #000c24 0%, #00102e 51%, #021638 100%);
+}
+.violet-premium .glassy-hero,
+.violet-premium .glass-shell,
+.violet-premium .qibla-panel,
+.dark .violet-premium .glassy-hero,
+.dark .violet-premium .glass-shell,
+.dark .violet-premium .qibla-panel {
+  background-color: #000e29;
+  background-image: var(--awqaat-panel-midnight);
+  background-size: cover;
+  background-position: center;
+  color: #f8fbff;
+  border-color: rgb(122 153 204 / 23%);
+  box-shadow: 0 22px 50px -29px rgb(0 10 32 / 62%), inset 0 1px rgb(202 220 255 / 11%);
+}
+/* Keep the hero texture clean: no purple radial light or photo overlay. */
+.violet-premium .glassy-hero::after {
+  background: linear-gradient(144deg, transparent 35%, rgb(17 49 103 / 7%) 73%, transparent 100%);
+}
+.violet-premium .glass-shell .text-muted-foreground,
+.dark .violet-premium .glass-shell .text-muted-foreground {
+  color: #cfdbef;
+}
+.violet-premium .glass-shell .text-primary,
+.dark .violet-premium .glass-shell .text-primary {
+  color: #f0f5ff;
+}
