@@ -2536,3 +2536,76 @@
 .dark .violet-premium .glass-shell .text-primary {
   color: #f0f5ff;
 }
+
+
+/* JAMIA AWQAAT — exact supplied blue reference and clean backgrounds. */
+/* Reference image sampled: top RGB(1,13,35), centre RGB(0,15,44),
+   bottom RGB(2,22,58). Use solid, image-free surfaces throughout. */
+.violet-premium {
+  --awqaat-panel-midnight:
+    linear-gradient(148deg, transparent 0%, rgb(8 34 84 / 8%) 70%, transparent 100%),
+    linear-gradient(180deg, #010d23 0%, #000f2c 50%, #02163a 100%);
+}
+/* Include inner large cards so the previous purple is not left behind. */
+.violet-premium .glassy-hero,
+.violet-premium .glass-shell,
+.violet-premium .qibla-panel,
+.violet-premium .glassy-hero .glass-on-dark,
+.violet-premium .glassy-prayer-row,
+.violet-premium .glassy-prayer-upcoming,
+.dark .violet-premium .glassy-hero,
+.dark .violet-premium .glass-shell,
+.dark .violet-premium .qibla-panel,
+.dark .violet-premium .glassy-prayer-row,
+.dark .violet-premium .glassy-prayer-upcoming {
+  background-color: #000f2c;
+  background-image: var(--awqaat-panel-midnight);
+  background-size: cover;
+  background-position: center;
+  color: #f8fbff;
+  border-color: rgb(161 186 225 / 35%);
+}
+/* Do not let older photo URLs show as watermark in any prayer tile. */
+.violet-premium .glassy-prayer-row,
+.violet-premium .glassy-prayer-upcoming,
+.dark .violet-premium .glassy-prayer-row,
+.dark .violet-premium .glassy-prayer-upcoming {
+  --prayer-photo: none;
+  background-image: var(--awqaat-panel-midnight);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 8px 23px -12px rgb(0 8 29 / 55%),
+    inset 0 1px rgb(209 225 255 / 17%);
+}
+.violet-premium .glassy-prayer-upcoming,
+.dark .violet-premium .glassy-prayer-upcoming {
+  border-color: rgb(175 203 247 / 70%);
+  --tw-ring-color: rgb(118 162 229 / 35%);
+}
+/* Pattern behind the clock is an independent DOM overlay, not a background. */
+.violet-premium .glassy-hero > .islamic-pattern {
+  display: none;
+}
+/* Remove old violet/fuchsia glass reflections, while keeping clear rims. */
+.violet-premium .glassy-hero::after {
+  background: none;
+}
+.violet-premium :is(.glassy-hero .glass-on-dark, .glass-shell, .glass-inner, .glassy-prayer-row)::after {
+  background: linear-gradient(165deg, rgb(210 226 255 / 7%), transparent 40%);
+}
+.violet-premium :is(.glassy-hero .glass-on-dark, .glass-shell, .glass-inner, .glassy-prayer-row)::before {
+  background: linear-gradient(135deg, rgb(218 233 255 / 62%), rgb(196 214 245 / 10%) 39%, rgb(143 179 235 / 21%) 75%, rgb(201 223 255 / 44%));
+}
+.violet-premium .glassy-hero .glass-on-dark {
+  box-shadow: 0 15px 35px -20px rgb(0 8 30 / 65%), inset 0 1px rgb(214 231 255 / 16%);
+}
+.violet-premium .glass-shell {
+  box-shadow: 0 20px 50px -28px rgb(0 8 32 / 65%), inset 0 1px rgb(215 230 255 / 12%);
+}
+.violet-premium .glassy-prayer-row .text-muted-foreground,
+.violet-premium .glassy-prayer-row .text-primary,
+.violet-premium .glassy-prayer-row h3,
+.dark .violet-premium .glassy-prayer-row .text-muted-foreground {
+  color: #f0f5ff;
+}
