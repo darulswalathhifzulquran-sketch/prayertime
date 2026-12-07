@@ -2609,3 +2609,37 @@
 .dark .violet-premium .glassy-prayer-row .text-muted-foreground {
   color: #f0f5ff;
 }
+
+
+/* AWQAAT reference teal glass — selected inner cards only, 07 Dec 2026. */
+/* Sampled from the provided Arabic tile reference: dark petrol-teal centre
+   (#123a40 / #174347) with a restrained light sheen. This changes only
+   marked card fills; large midnight-blue section shells remain untouched. */
+.violet-premium {
+  --awqaat-reference-tile:
+    linear-gradient(165deg, rgb(137 177 169 / 15%) 0%, transparent 27%),
+    linear-gradient(135deg, #204c50 0%, #143c42 45%, #103236 100%);
+}
+.violet-premium .glassy-hero .glass-on-dark,
+.violet-premium #prayers .glassy-prayer-row,
+.violet-premium #azan .glass-inner,
+.dark .violet-premium .glassy-hero .glass-on-dark,
+.dark .violet-premium #prayers .glassy-prayer-row,
+.dark .violet-premium #azan .glass-inner {
+  background-color: #143b40;
+  background-image: var(--awqaat-reference-tile);
+  background-size: cover;
+  background-position: center;
+}
+/* Current/upcoming prayer remains identifiable by its existing badge and rim,
+   while using the same reference glass fill as every other tile. */
+.violet-premium #prayers .glassy-prayer-upcoming,
+.dark .violet-premium #prayers .glassy-prayer-upcoming {
+  background-image: var(--awqaat-reference-tile);
+}
+/* Suppress violet light casting across the newly teal surfaces. */
+.violet-premium .glassy-hero .glass-on-dark::after,
+.violet-premium #prayers .glassy-prayer-row::after,
+.violet-premium #azan .glass-inner::after {
+  background: linear-gradient(165deg, rgb(201 230 221 / 9%), transparent 42%);
+}
