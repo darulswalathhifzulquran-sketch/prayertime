@@ -2611,14 +2611,18 @@
 }
 
 
-/* AWQAAT reference teal glass — selected inner cards only, 07 Dec 2026. */
-/* Sampled from the provided Arabic tile reference: dark petrol-teal centre
-   (#123a40 / #174347) with a restrained light sheen. This changes only
-   marked card fills; large midnight-blue section shells remain untouched. */
+/* AWQAAT / 07 Dec 2026 — single authoritative reference-matched card finish.
+   Sampled from the supplied Arabic feature tiles, not the previous screenshot.
+   Scope: next prayer, prayer rows, Azan recordings and reminder rows only.
+   Outer section shells, video, dates and player controls are unchanged. */
 .violet-premium {
   --awqaat-reference-tile:
-    linear-gradient(165deg, rgb(137 177 169 / 15%) 0%, transparent 27%),
-    linear-gradient(135deg, #204c50 0%, #143c42 45%, #103236 100%);
+    linear-gradient(180deg,
+      #365960 0%,
+      #2e5155 13%,
+      #24494e 38%,
+      #143b41 72%,
+      #0b3239 100%);
 }
 .violet-premium .glassy-hero .glass-on-dark,
 .violet-premium #prayers .glassy-prayer-row,
@@ -2626,63 +2630,33 @@
 .dark .violet-premium .glassy-hero .glass-on-dark,
 .dark .violet-premium #prayers .glassy-prayer-row,
 .dark .violet-premium #azan .glass-inner {
-  background-color: #143b40;
-  background-image: var(--awqaat-reference-tile);
-  background-size: cover;
-  background-position: center;
-}
-/* Current/upcoming prayer remains identifiable by its existing badge and rim,
-   while using the same reference glass fill as every other tile. */
-.violet-premium #prayers .glassy-prayer-upcoming,
-.dark .violet-premium #prayers .glassy-prayer-upcoming {
-  background-image: var(--awqaat-reference-tile);
-}
-/* Suppress violet light casting across the newly teal surfaces. */
-.violet-premium .glassy-hero .glass-on-dark::after,
-.violet-premium #prayers .glassy-prayer-row::after,
-.violet-premium #azan .glass-inner::after {
-  background: linear-gradient(165deg, rgb(201 230 221 / 9%), transparent 42%);
-}
-
-
-/* AWQAAT — calibrated reference tile tones (07 Dec 2026). */
-/* The reference uses desaturated blue-grey glass at the top and a darker
-   bottle-teal base. The earlier saturated solid teal was too uniform. */
-.violet-premium {
-  --awqaat-reference-tile:
-    linear-gradient(180deg, rgb(174 193 197 / 16%) 0%, rgb(88 122 128 / 12%) 24%, transparent 58%),
-    linear-gradient(135deg, #38565d 0%, #24464c 34%, #10383d 71%, #092f34 100%);
-}
-.violet-premium .glassy-hero .glass-on-dark,
-.violet-premium #prayers .glassy-prayer-row,
-.violet-premium #azan .glass-inner,
-.dark .violet-premium .glassy-hero .glass-on-dark,
-.dark .violet-premium #prayers .glassy-prayer-row,
-.dark .violet-premium #azan .glass-inner {
-  background-color: #163e43;
-  background-image: var(--awqaat-reference-tile);
-  background-position: center;
-  background-size: cover;
-  border-color: rgb(159 186 184 / 62%);
+  background: var(--awqaat-reference-tile);
+  background-color: #173f45;
+  background-size: 100% 100%;
+  color: #f6fbfa;
+  border-color: rgb(143 175 174 / 65%);
   box-shadow:
     var(--tw-ring-offset-shadow, 0 0 #0000),
     var(--tw-ring-shadow, 0 0 #0000),
-    0 7px 20px -12px rgb(0 9 22 / 60%),
-    inset 0 2px 2px rgb(231 243 243 / 25%),
-    inset 0 -3px 10px rgb(1 27 31 / 28%);
+    0 7px 18px -12px rgb(0 12 24 / 55%),
+    inset 0 2px 2px rgb(215 237 234 / 17%),
+    inset 0 -3px 9px rgb(2 25 31 / 24%);
 }
 .violet-premium #prayers .glassy-prayer-upcoming,
 .dark .violet-premium #prayers .glassy-prayer-upcoming {
-  background-image: var(--awqaat-reference-tile);
+  background: var(--awqaat-reference-tile);
 }
-/* Reflections are restrained and neutral rather than saturated purple. */
 .violet-premium .glassy-hero .glass-on-dark::before,
 .violet-premium #prayers .glassy-prayer-row::before,
 .violet-premium #azan .glass-inner::before {
-  background: linear-gradient(135deg, rgb(215 234 230 / 72%), rgb(193 222 220 / 16%) 32%, rgb(107 158 158 / 22%) 75%, rgb(198 222 213 / 55%));
+  background: linear-gradient(135deg, rgb(209 228 223 / 67%) 0%, rgb(184 210 204 / 13%) 34%, rgb(139 176 172 / 19%) 75%, rgb(207 229 222 / 53%) 100%);
 }
 .violet-premium .glassy-hero .glass-on-dark::after,
 .violet-premium #prayers .glassy-prayer-row::after,
 .violet-premium #azan .glass-inner::after {
-  background: linear-gradient(180deg, rgb(217 232 233 / 9%) 0%, transparent 38%);
+  background: linear-gradient(180deg, rgb(228 245 242 / 7%) 0%, transparent 33%);
+}
+/* Keep active highlight state distinguished without changing reference fill. */
+.violet-premium #prayers .glassy-prayer-upcoming {
+  --tw-ring-color: rgb(150 193 187 / 45%);
 }
