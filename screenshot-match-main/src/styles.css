@@ -2643,3 +2643,46 @@
 .violet-premium #azan .glass-inner::after {
   background: linear-gradient(165deg, rgb(201 230 221 / 9%), transparent 42%);
 }
+
+
+/* AWQAAT — calibrated reference tile tones (07 Dec 2026). */
+/* The reference uses desaturated blue-grey glass at the top and a darker
+   bottle-teal base. The earlier saturated solid teal was too uniform. */
+.violet-premium {
+  --awqaat-reference-tile:
+    linear-gradient(180deg, rgb(174 193 197 / 16%) 0%, rgb(88 122 128 / 12%) 24%, transparent 58%),
+    linear-gradient(135deg, #38565d 0%, #24464c 34%, #10383d 71%, #092f34 100%);
+}
+.violet-premium .glassy-hero .glass-on-dark,
+.violet-premium #prayers .glassy-prayer-row,
+.violet-premium #azan .glass-inner,
+.dark .violet-premium .glassy-hero .glass-on-dark,
+.dark .violet-premium #prayers .glassy-prayer-row,
+.dark .violet-premium #azan .glass-inner {
+  background-color: #163e43;
+  background-image: var(--awqaat-reference-tile);
+  background-position: center;
+  background-size: cover;
+  border-color: rgb(159 186 184 / 62%);
+  box-shadow:
+    var(--tw-ring-offset-shadow, 0 0 #0000),
+    var(--tw-ring-shadow, 0 0 #0000),
+    0 7px 20px -12px rgb(0 9 22 / 60%),
+    inset 0 2px 2px rgb(231 243 243 / 25%),
+    inset 0 -3px 10px rgb(1 27 31 / 28%);
+}
+.violet-premium #prayers .glassy-prayer-upcoming,
+.dark .violet-premium #prayers .glassy-prayer-upcoming {
+  background-image: var(--awqaat-reference-tile);
+}
+/* Reflections are restrained and neutral rather than saturated purple. */
+.violet-premium .glassy-hero .glass-on-dark::before,
+.violet-premium #prayers .glassy-prayer-row::before,
+.violet-premium #azan .glass-inner::before {
+  background: linear-gradient(135deg, rgb(215 234 230 / 72%), rgb(193 222 220 / 16%) 32%, rgb(107 158 158 / 22%) 75%, rgb(198 222 213 / 55%));
+}
+.violet-premium .glassy-hero .glass-on-dark::after,
+.violet-premium #prayers .glassy-prayer-row::after,
+.violet-premium #azan .glass-inner::after {
+  background: linear-gradient(180deg, rgb(217 232 233 / 9%) 0%, transparent 38%);
+}
