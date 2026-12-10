@@ -8,6 +8,14 @@ describe("prayer rules", () => {
   it("shows Sunrise as the last card after Isha", () =>
     expect(CARDS.map((c) => c.key)).toEqual(["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha", "Sunrise"]));
   it("skips Sunrise in the countdown", () => expect(nextPrayer(t, 5 * 3600).key).toBe("Dhuhr"));
+  it("updates the upcoming prayer preview when the next scheduled time passes", () => {
+    const beforeDhuhr = nextPrayer(t, 12 * 3600 + 14 * 60);
+    const afterDhuhr = nextPrayer(t, 12 * 3600 + 16 * 60);
+    expect(beforeDhuhr.key).toBe("Dhuhr");
+    expect(afterDhuhr.key).toBe("Asr");
+    expect(afterDhuhr.tomorrow).toBe(false);
+  });
+
   it("after Isha counts down to tomorrow's Fajr", () => {
     const n = nextPrayer(t, 20 * 3600, "04:56");
     expect(n).toEqual({ key: "Fajr", secondsLeft: 4 * 3600 + 4 * 3600 + 56 * 60, tomorrow: true });
