@@ -26,8 +26,8 @@ export function PrayerNotificationsSetup({
   method: number;
   school: AsrSchool;
   now: Date | null;
-  timings?: Timings;
-  tomorrowFajr?: string;
+  timings?: Timings | undefined;
+  tomorrowFajr?: string | undefined;
   h12: boolean;
 }) {
   const t = tr(lang);
