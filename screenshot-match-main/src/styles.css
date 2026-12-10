@@ -1882,75 +1882,88 @@
 .awqaat-dual-date[lang="ml"] .awqaat-date-hijri-label { letter-spacing: 0; }
 
 
-/* AWQAAT Settings — midnight sapphire, champagne gold and warm ivory. */
+/* JAMIA AWQAAT Settings — restrained, native-like preferences pane.
+ * No individual floating cards, metallic frames or decorative gradients.
+ * Preserve all existing controls and their stored values. */
 .awqaat-settings-panel,
 .dark .awqaat-settings-panel {
-  --settings-ink: #20354a;
-  --settings-subtle: #526579;
-  --settings-surface: linear-gradient(155deg, #fffdf7, #e9eef3 100%);
-  --settings-card: linear-gradient(145deg, rgb(255 255 255 / 96%), rgb(244 246 249 / 94%));
-  --settings-border: rgb(96 118 138 / 27%);
-  --settings-control: rgb(255 255 255 / 60%);
-  --settings-glint: rgb(255 255 255 / 80%);
+  --settings-ink: #17263a;
+  --settings-subtle: #607083;
+  --settings-border: #dfe5eb;
+  --settings-control: #fff;
   color: var(--settings-ink);
-  background: var(--settings-surface);
+  background: #f9fafb;
   border-inline-start: 1px solid var(--settings-border);
-  box-shadow: -18px 0 55px -20px #08192c66, inset 1px 0 var(--settings-glint);
+  box-shadow: -8px 0 32px rgb(6 20 38 / 13%);
   padding-top: max(16px, env(safe-area-inset-top, 0px));
 }
 .dark .awqaat-settings-panel {
-  --settings-ink: #f5f7fb;
-  --settings-subtle: #b6c6d7;
-  --settings-surface: radial-gradient(ellipse at 8% 0%, #294c6d 0%, transparent 58%), linear-gradient(155deg, #14283b, #091522 82%);
-  --settings-card: linear-gradient(145deg, rgb(65 94 122 / 42%), rgb(29 51 73 / 85%) 60%, rgb(18 35 54 / 96%));
-  --settings-border: rgb(166 192 216 / 29%);
-  --settings-control: rgb(7 20 35 / 44%);
-  --settings-glint: rgb(220 238 255 / 16%);
+  --settings-ink: #eff4fa;
+  --settings-subtle: #b0bfd0;
+  --settings-border: #304153;
+  --settings-control: #1a2a3d;
+  background: #101b2a;
 }
 .awqaat-settings-panel > div:first-of-type,
 .dark .awqaat-settings-panel > div:first-of-type {
-  background: linear-gradient(145deg, #42698b, #193b5b 42%, #11263d 100%);
-  border-color: rgb(233 204 146 / 58%);
-  box-shadow: inset 0 1px 2px rgb(235 245 255 / 42%), 0 8px 22px -13px #091a30bb;
-  margin-block: 4px 6px;
+  margin: 0;
+  padding-bottom: 14px;
+  background: transparent;
+  background-image: none;
+  border: 0;
+  border-bottom: 1px solid var(--settings-border);
+  border-radius: 0;
+  box-shadow: none;
 }
 .awqaat-settings-panel > div:first-of-type h2,
 .dark .awqaat-settings-panel > div:first-of-type h2 {
-  color: #fff4da;
+  color: var(--settings-ink);
+  font-size: 1.35rem;
+  font-weight: 700;
 }
 .awqaat-settings-panel > .space-y-5,
 .dark .awqaat-settings-panel > .space-y-5 {
   display: flex;
   flex-direction: column;
-  gap: 13px;
-  padding: 12px 5px;
+  gap: 0;
+  padding: 8px 20px 28px;
 }
 .awqaat-settings-panel > .space-y-5 > div,
 .dark .awqaat-settings-panel > .space-y-5 > div {
   margin: 0;
-  padding: 14px;
+  padding: 17px 0;
   color: var(--settings-ink);
-  background: var(--settings-card);
-  border: 1px solid var(--settings-border);
-  border-radius: 18px;
-  box-shadow: inset 0 1px 2px var(--settings-glint), 0 8px 20px -15px rgb(8 27 46 / 44%);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--settings-border);
+  border-radius: 0;
+  box-shadow: none;
+}
+.awqaat-settings-panel > .space-y-5 > div:hover,
+.dark .awqaat-settings-panel > .space-y-5 > div:hover {
+  background: transparent;
+  border-bottom-color: var(--settings-border);
 }
 .awqaat-settings-panel > .space-y-5 > div > p:first-child,
 .dark .awqaat-settings-panel > .space-y-5 > div > p:first-child {
   color: var(--settings-ink);
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 10px;
 }
 .awqaat-settings-panel [role="group"] {
-  gap: 5px;
+  gap: 4px;
   align-items: stretch;
-  justify-content: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
 }
 .awqaat-settings-panel [role="group"] > button {
   min-height: 38px;
   height: auto;
-  padding: 7px 11px;
+  padding: 8px 12px;
+  border-radius: 8px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  box-shadow: none;
   white-space: normal;
 }
 .awqaat-settings-panel button[data-state="off"],
@@ -1961,80 +1974,97 @@
 .awqaat-settings-panel button[data-state="off"]:hover,
 .dark .awqaat-settings-panel button[data-state="off"]:hover {
   color: var(--settings-ink);
-  background: rgb(132 167 198 / 18%);
+  background: rgb(109 135 151 / 12%);
 }
 .awqaat-settings-panel button[data-state="on"],
 .awqaat-settings-panel button[data-state="on"]:hover,
 .dark .awqaat-settings-panel button[data-state="on"],
 .dark .awqaat-settings-panel button[data-state="on"]:hover {
-  color: #243044;
-  background: linear-gradient(145deg, #fff0c8, #e5c58b 50%, #c49a58 100%);
-  border: 1px solid rgb(255 237 190 / 85%);
-  box-shadow: inset 0 1px 2px rgb(255 255 255 / 35%), 0 4px 10px -3px #a47c3655;
+  color: #fff;
+  background: #284c59;
+  border: 1px solid #284c59;
+  box-shadow: none;
+  font-weight: 650;
+}
+.dark .awqaat-settings-panel button[data-state="on"],
+.dark .awqaat-settings-panel button[data-state="on"]:hover {
+  background: #345e6d;
+  border-color: #527b88;
 }
 .awqaat-settings-panel [role="combobox"],
 .dark .awqaat-settings-panel [role="combobox"] {
   color: var(--settings-ink);
   background: var(--settings-control);
-  border-color: var(--settings-border);
-  border-radius: 12px;
+  border: 1px solid var(--settings-border);
+  border-radius: 8px;
   min-height: 42px;
   height: auto;
   padding-block: 9px;
-  box-shadow: inset 0 1px var(--settings-glint);
+  box-shadow: none;
 }
 .awqaat-settings-panel .text-muted-foreground,
-.dark .awqaat-settings-panel .text-muted-foreground { color: var(--settings-subtle); }
+.dark .awqaat-settings-panel .text-muted-foreground {
+  color: var(--settings-subtle);
+}
 .awqaat-settings-panel > button.absolute,
 .dark .awqaat-settings-panel > button.absolute {
   color: var(--settings-ink);
-  background: var(--settings-control);
-  border: 1px solid var(--settings-border);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
   top: max(9px, env(safe-area-inset-top, 0px));
 }
 .awqaat-settings-panel > button.absolute:hover,
 .dark .awqaat-settings-panel > button.absolute:hover {
-  background: #315b7e;
-  color: #fff;
+  background: rgb(109 135 151 / 13%);
+  color: var(--settings-ink);
 }
 .awqaat-settings-panel :is(button, summary, a):focus-visible,
 .dark .awqaat-settings-panel :is(button, summary, a):focus-visible {
-  outline: 2px solid #d9b675;
+  outline: 2px solid #5a8792;
   outline-offset: 2px;
 }
 .awqaat-settings-options,
 .dark .awqaat-settings-options {
-  color: #233c55;
-  background: #fffaf0;
-  border: 1px solid #b9a16f;
+  color: #203040;
+  background: #fff;
+  border: 1px solid #dce4e8;
   z-index: 90;
 }
-.dark .awqaat-settings-options { color: #f2f6fb; background: #182d43; }
+.dark .awqaat-settings-options {
+  color: #f3f6fb;
+  background: #152437;
+  border-color: #33495e;
+}
 .awqaat-settings-options [role="option"],
-.dark .awqaat-settings-options [role="option"] { color: inherit; }
+.dark .awqaat-settings-options [role="option"] {
+  color: inherit;
+}
 .awqaat-settings-options [role="option"]:hover,
 .awqaat-settings-options [role="option"][data-highlighted],
 .dark .awqaat-settings-options [role="option"]:hover,
 .dark .awqaat-settings-options [role="option"][data-highlighted] {
   color: #fff;
-  background: #345d83;
+  background: #2b5962;
 }
-/* Subtle metallic rim and light, never a loud saturated glow. */
-.awqaat-settings-panel > div:first-of-type,
-.dark .awqaat-settings-panel > div:first-of-type {
-  border-radius: 18px;
-  background-image: linear-gradient(120deg, rgb(255 255 255 / 10%), transparent 45%), linear-gradient(145deg, #42698b, #193b5b 42%, #11263d 100%);
+.awqaat-settings-credits {
+  color: var(--settings-subtle);
+  font-size: 11px;
+  padding-top: 17px;
 }
-.awqaat-settings-panel > .space-y-5 > div:hover,
-.dark .awqaat-settings-panel > .space-y-5 > div:hover {
-  border-color: rgb(202 169 108 / 65%);
+.awqaat-settings-credits summary {
+  width: max-content;
+  max-width: 100%;
+  cursor: pointer;
 }
-.awqaat-settings-panel [role="group"] > button[data-state="on"] {
-  font-weight: 700;
+.awqaat-settings-credits > div {
+  overflow-wrap: anywhere;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding-inline: 0;
 }
-.awqaat-settings-credits { color: var(--settings-subtle); font-size: 11px; }
-.awqaat-settings-credits summary { width: max-content; max-width: 100%; }
-.awqaat-settings-credits > div { overflow-wrap: anywhere; }
+
 .awqaat-push-availability {
   display: inline-block;
   margin-top: 10px;
@@ -2276,14 +2306,6 @@
 .awqaat-settings-panel {
   width: min(100vw, 480px) !important;
 }
-.awqaat-settings-panel > .space-y-5,
-.dark .awqaat-settings-panel > .space-y-5 {
-  gap: 17px;
-}
-.awqaat-settings-panel > .space-y-5 > div,
-.dark .awqaat-settings-panel > .space-y-5 > div {
-  padding: 17px;
-}
 @media (min-width: 860px) {
   .awqaat-main:has(> #home:not(.hidden)) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
@@ -2318,10 +2340,6 @@
   }
   .awqaat-main .qibla-section .qibla-data-grid { gap: 9px; }
   .awqaat-main .qibla-section .qibla-stat { padding: 15px 6px; }
-  .awqaat-settings-panel > .space-y-5,
-  .dark .awqaat-settings-panel > .space-y-5 { gap: 13px; }
-  .awqaat-settings-panel > .space-y-5 > div,
-  .dark .awqaat-settings-panel > .space-y-5 > div { padding: 13px; }
 }
 @media (max-width: 365px) {
   .awqaat-main { padding-inline: 8px; }
