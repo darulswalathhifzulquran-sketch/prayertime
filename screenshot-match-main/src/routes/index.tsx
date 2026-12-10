@@ -585,7 +585,7 @@ function Index() {
           />
           {activeTab === "reminder" && (
             <div className="mt-4">
-              <PrayerNotificationsSetup lang={lang} position={prayerNotificationPosition} method={method} school={school} />
+              <PrayerNotificationsSetup lang={lang} position={prayerNotificationPosition} method={method} school={school} now={now} timings={displayedTimings} tomorrowFajr={tomorrowFajr} h12={h12} />
             </div>
           )}
         </section>
