@@ -3,7 +3,8 @@ import { BellRing, CheckCircle2, ShieldAlert, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { canUsePrayerNotifications, registerPrayerServiceWorker } from "@/lib/prayer-notifications";
 import { tr, type Lang } from "@/lib/i18n";
-import type { AsrSchool } from "@/lib/prayer";
+import { CARDS, formatHMS, formatTime, istSecondsOfDay, nextPrayer, type AsrSchool, type Timings } from "@/lib/prayer";
+import { localizeDigits } from "@/lib/i18n";
 
 type Position = { lat: number; lng: number } | null;
 type PushState = "idle" | "enabling" | "allowed" | "background" | "blocked" | "error";
@@ -18,12 +19,16 @@ function decodeVapidKey(key: string): Uint8Array<ArrayBuffer> {
 }
 
 export function PrayerNotificationsSetup({
-  lang, position, method, school,
+  lang, position, method, school, now, timings, tomorrowFajr, h12,
 }: {
   lang: Lang;
   position: Position;
   method: number;
   school: AsrSchool;
+  now: Date | null;
+  timings?: Timings;
+  tomorrowFajr?: string;
+  h12: boolean;
 }) {
   const t = tr(lang);
   const [status, setStatus] = useState<PushState>("idle");
@@ -32,6 +37,19 @@ export function PrayerNotificationsSetup({
   const [supported, setSupported] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [feedback, setFeedback] = useState("");
+  // Preview the next scheduled prayer, never a fabricated fixed notification.
+  // A live clock tick causes the preview to advance as each prayer passes.
+  const upcoming = now && timings ? nextPrayer(timings, istSecondsOfDay(now), tomorrowFajr) : null;
+  const upcomingCard = upcoming ? CARDS.find((item) => item.key === upcoming.key) : undefined;
+  const upcomingTime = upcoming
+    ? upcoming.tomorrow ? tomorrowFajr : timings?.[upcoming.key]
+    : undefined;
+  const upcomingName = upcomingCard
+    ? lang === "ml" ? upcomingCard.ml : lang === "ar" ? upcomingCard.ar : upcomingCard.en
+    : "";
+  const waitingLabel = lang === "ml"
+    ? "നിസ്കാരസമയം ലഭ്യമാകുന്നു…" : lang === "ar" ? "جارٍ تحميل مواقيت الصلاة…" : "Waiting for prayer times…";
+
 
   useEffect(() => {
     setSupported(canUsePrayerNotifications());
@@ -139,8 +157,18 @@ export function PrayerNotificationsSetup({
       <div className="awqaat-push-preview mt-4 flex items-center gap-3 rounded-2xl p-3">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#071c35] text-amber-300"><Smartphone size={19}/></div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white">Dhuhr at 12:58</p>
-          <p className="text-xs text-white/85">It's time to pray!</p>
+          <p className="text-sm font-semibold text-white" dir="auto">
+            {upcoming
+              ? `${t("next")} · ${upcomingName}${upcomingTime ? ` · ${localizeDigits(formatTime(upcomingTime, h12), lang)}` : ""}`
+              : waitingLabel}
+          </p>
+          <p className="text-xs text-white/85" dir="auto">
+            {upcoming
+              ? upcoming.tomorrow && !tomorrowFajr
+                ? `${t("tomorrow")} · ${waitingLabel}`
+                : `${upcoming.tomorrow ? `${t("tomorrow")} · ` : ""}${t("remaining")}: ${localizeDigits(formatHMS(upcoming.secondsLeft), lang)}`
+              : (lang === "ml" ? "സ്ഥലം തിരഞ്ഞെടുത്ത് സമയം ലഭ്യമാക്കുക" : lang === "ar" ? "حدد الموقع لعرض الموعد القادم" : "Select a location to see the next prayer")}
+          </p>
         </div>
         <span className="text-[10px] text-blue-200">{t("pushPreview")}</span>
       </div>
