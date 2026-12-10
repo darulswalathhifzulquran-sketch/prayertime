@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Bell, BellOff, LoaderCircle, Pause, Play, RotateCcw, Square, Volume2, VolumeX } from "lucide-react";
+import { Bell, BellOff, Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Slider } from "@/components/ui/slider";
 import { FIVE, istDateKey, istSecondsOfDay, toMinutes, type PrayerKey, type Timings } from "@/lib/prayer";
 import { usePersisted } from "@/hooks/use-prayer-times";
 import { tr, type Lang } from "@/lib/i18n";
@@ -34,8 +33,6 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
   const [recordingFailed, setRecordingFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [volume, setVolume] = usePersisted("kpt:vol", 0.8);
-  const [muted, setMuted] = usePersisted("kpt:muted", false);
   const [enabled, setEnabled] = usePersisted("kpt:azanOn", false);
   const [toggles, setToggles] = usePersisted<Record<string, boolean>>("kpt:toggles", { Fajr: true, Dhuhr: true, Asr: true, Maghrib: true, Isha: true });
   const [unlocked, setUnlocked] = useState(false);
@@ -43,9 +40,9 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
 
   useEffect(() => {
     for (const element of [audio.current, secondAudio.current]) {
-      if (element) { element.volume = volume; element.muted = muted; }
+      if (element) { element.volume = 1; element.muted = false; }
     }
-  }, [volume, muted, view]);
+  }, [view]);
 
   // The second recording is manual playback only; never carry its playing
   // indicator into the Reminder view when that audio element unmounts.
@@ -180,8 +177,8 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
     setSecondFailed(false);
     setSecondMessage("");
     try {
-      a.volume = volume;
-      a.muted = muted;
+      a.volume = 1;
+      a.muted = false;
       await a.play();
       setSecondPlaying(true);
     } catch (error) {
@@ -208,7 +205,7 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
     if (a && standardSrc && recordingReady) {
       a.src = currentSrc; a.muted = true;
       try { await a.play(); a.pause(); a.currentTime = 0; setUnlocked(true); } catch { /* ignore */ }
-      a.muted = muted;
+      a.muted = false;
     } else setUnlocked(true);
   };
 
@@ -246,38 +243,35 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
       <h3 className="font-display text-2xl font-semibold" dir="auto">{title}</h3>
       <video aria-label="Islamic minaret with moving clouds animation" className="glass-tool-photo mt-3 w-full bg-black object-cover object-center" src="/videos/azan-minaret-animation.mp4" autoPlay muted loop playsInline preload="metadata" />
       {view === "player" && hasAudio && (
-        <div className="glass-inner mt-3 flex items-center gap-3 rounded-2xl px-4 py-3">
-          <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-fuchsia-200/40 bg-white/10" aria-hidden="true">
-            <Volume2 className="h-5 w-5" />
+        <div className="glass-inner awqaat-recording-card mt-3 rounded-2xl px-4 py-3" data-azan-recording="noufal">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-fuchsia-200/40 bg-white/10" aria-hidden="true">
+              <Volume2 className="h-5 w-5" />
+            </div>
+            <p className="awqaat-recording-name min-w-0 break-words text-sm font-extrabold tracking-wide" dir="ltr">AL HAFIZ MUHAMMED NOUFAL</p>
           </div>
-          <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">{t("record")}</p>
-            <p className="awqaat-recording-name text-sm font-extrabold tracking-wide" dir="ltr">AL HAFIZ MUHAMMED NOUFAL</p>
+          <div className="awqaat-recitation-actions mt-3 flex flex-wrap items-center gap-2">
+            <Button size="icon" disabled={recordingFailed} aria-label={playing ? "Pause AL HAFIZ MUHAMMED NOUFAL" : "Play AL HAFIZ MUHAMMED NOUFAL"}
+              onClick={() => playing ? (userRequestedPlay.current = false, audio.current?.pause()) : void play(standardSrc)}>
+              {playing ? <Pause /> : <Play />}
+            </Button>
+            <Button size="icon" variant="outline" disabled={!recordingReady || recordingFailed} aria-label="Stop AL HAFIZ MUHAMMED NOUFAL"
+              onClick={() => { userRequestedPlay.current = false; const a = audio.current; if (a) { a.pause(); a.currentTime = 0; } }}>
+              <Square />
+            </Button>
+            <Button size="icon" variant="outline" disabled={!recordingReady || recordingFailed} aria-label="Replay AL HAFIZ MUHAMMED NOUFAL"
+              onClick={() => { if (audio.current) audio.current.currentTime = 0; void play(standardSrc); }}>
+              <RotateCcw />
+            </Button>
           </div>
+          {loading && <span className="sr-only" role="status">{t("audioLoading")}</span>}
         </div>
       )}
       {!hasAudio && view === "player" && (
-        <p className="glass-inner mt-2 rounded-xl p-3 text-sm text-muted-foreground">
-          {t("noRecording")}
-        </p>
+        <p className="glass-inner mt-2 rounded-xl p-3 text-sm text-muted-foreground">{t("noRecording")}</p>
       )}
-      {hasAudio && view === "player" && !recordingReady && !recordingFailed && (
-        <p className="mt-2 flex items-center gap-2 text-xs text-fuchsia-100/85" role="status" aria-live="polite">
-          {loading ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-          {loading ? t("audioLoading") : t("audioTapToPlay")}
-        </p>
-      )}
-      <div className={view === "player" ? "awqaat-azan-controls mt-4 flex flex-wrap items-center gap-2" : "hidden"}>
-        <Button size="icon" disabled={!hasAudio || recordingFailed} onClick={() => (playing ? (userRequestedPlay.current = false, audio.current?.pause()) : play(standardSrc))} aria-label={playing ? "Pause" : "Play"}>
-          {playing ? <Pause /> : <Play />}
-        </Button>
-        <Button size="icon" variant="outline" disabled={!hasAudio || !recordingReady || recordingFailed} aria-label="Stop" onClick={() => { userRequestedPlay.current = false; const a = audio.current; if (a) { a.pause(); a.currentTime = 0; } }}><Square /></Button>
-        <Button size="icon" variant="outline" disabled={!hasAudio || !recordingReady || recordingFailed} aria-label="Replay" onClick={() => { if (audio.current) audio.current.currentTime = 0; void play(standardSrc); }}><RotateCcw /></Button>
-        <Button size="icon" variant="ghost" aria-label={muted ? "Unmute" : "Mute"} onClick={() => setMuted(!muted)}>{muted ? <VolumeX /> : <Volume2 />}</Button>
-        <Slider className="awqaat-azan-volume w-32 self-center" value={[volume * 100]} max={100} onValueChange={(v) => setVolume((v[0] ?? 0) / 100)} aria-label="Volume" />
-      </div>
       {view === "player" && (
-        <div className="glass-inner awqaat-second-recording mt-4 rounded-2xl px-4 py-3" data-azan-recording="muhsin">
+        <div className="glass-inner awqaat-recording-card awqaat-second-recording mt-3 rounded-2xl px-4 py-3" data-azan-recording="muhsin">
           <audio
             ref={secondAudio}
             src={MUHSIN_AUDIO_SRC}
@@ -293,11 +287,10 @@ export function AzanPlayer({ title, now, timings, standardSrc, fajrSrc, view = "
               <Volume2 className="h-5 w-5" />
             </div>
             <div className="min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-muted-foreground">{t("record")} 02</p>
               <p className="awqaat-recording-name break-words text-sm font-extrabold tracking-wide" dir="ltr">AL HAFIZ MUHAMMED MUHSIN</p>
             </div>
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-2">
+          <div className="awqaat-recitation-actions mt-3 flex flex-wrap items-center gap-2">
             <Button size="icon" aria-label={secondPlaying ? "Pause AL HAFIZ MUHAMMED MUHSIN" : "Play AL HAFIZ MUHAMMED MUHSIN"}
               onClick={() => secondPlaying ? secondAudio.current?.pause() : void playSecond()}>
               {secondPlaying ? <Pause /> : <Play />}
