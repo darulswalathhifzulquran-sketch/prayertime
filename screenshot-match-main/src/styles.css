@@ -2660,3 +2660,50 @@
 .violet-premium #prayers .glassy-prayer-upcoming {
   --tw-ring-color: rgb(150 193 187 / 45%);
 }
+
+
+/* AWQAAT Dec 2026: aligned recitation cards and a more prominent IST clock. */
+.violet-premium .awqaat-azan-panel .awqaat-recording-card {
+  padding: clamp(14px, 1.7vw, 19px);
+}
+.violet-premium .awqaat-azan-panel .awqaat-recording-card .awqaat-recording-name {
+  line-height: 1.45;
+  font-size: clamp(.82rem, 1.15vw, 1rem);
+}
+.violet-premium .awqaat-azan-panel .awqaat-recitation-actions {
+  gap: 10px;
+}
+.violet-premium .awqaat-azan-panel .awqaat-recitation-actions button {
+  width: 38px;
+  height: 38px;
+  min-height: 38px;
+  border-radius: 12px;
+}
+.violet-premium .awqaat-azan-panel .awqaat-recitation-actions button:first-child {
+  background-color: #309c7c;
+  color: #061d1c;
+}
+.violet-premium .awqaat-azan-panel .awqaat-recitation-actions button:not(:first-child) {
+  background-color: #071923;
+  color: #ecf6f4;
+  border-color: rgb(181 208 204 / 25%);
+}
+.awqaat-clock-display .awqaat-clock-primary {
+  font-size: clamp(2.65rem, 9vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+.awqaat-clock-display .awqaat-clock-seconds {
+  font-size: clamp(1.35rem, 3.6vw, 2.2rem);
+  color: #fff;
+}
+.awqaat-clock-display .awqaat-clock-meridiem {
+  font-size: clamp(.85rem, 2.65vw, 1.25rem);
+  color: #fff;
+}
+@media (max-width: 380px) {
+  .awqaat-clock-display .awqaat-clock-primary { font-size: clamp(2.25rem, 11vw, 2.75rem); }
+  .awqaat-clock-display .awqaat-clock-seconds { font-size: 1.18rem; }
+  .awqaat-clock-display .awqaat-clock-meridiem { font-size: .85rem; }
+}
