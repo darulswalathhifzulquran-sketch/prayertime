@@ -2870,20 +2870,88 @@
   text-align: center;
   font-size: 10px;
 }
+/* Mobile: compact floating conversation, not a full-screen overlay.
+   Leaves the existing navigation and a substantial part of the page visible. */
 @media (max-width: 600px) {
-  .awqaat-assistant-fab { right: 14px; bottom: calc(95px + env(safe-area-inset-bottom, 0px)); }
-  .awqaat-assistant-panel {
-    right: 10px;
-    bottom: calc(157px + env(safe-area-inset-bottom, 0px));
-    width: calc(100vw - 20px);
-    height: min(590px, calc(100dvh - 185px));
-    border-radius: 18px;
+  .awqaat-assistant-fab {
+    right: 12px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    min-height: 45px;
+    padding-inline: 14px;
   }
-  .awqaat-assistant-header { padding: 13px 12px; }
+  .awqaat-assistant-root[data-open="true"] .awqaat-assistant-fab {
+    display: none; /* Close is already in the assistant header. */
+  }
+  .awqaat-assistant-panel {
+    left: 10px;
+    right: 10px;
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    height: min(432px, 50dvh);
+    min-height: 0;
+    max-height: calc(100dvh - 120px);
+    border-radius: 18px;
+    box-shadow: 0 14px 36px rgb(0 9 22 / 43%);
+  }
+  .awqaat-assistant-header {
+    gap: 9px;
+    padding: 11px 12px;
+  }
+  .awqaat-assistant-monogram {
+    flex-basis: 35px;
+    height: 35px;
+    border-radius: 10px;
+  }
+  .awqaat-assistant-brand h2 { font-size: 14px; }
+  .awqaat-assistant-thread {
+    padding: 12px 12px 10px;
+    scrollbar-width: thin;
+    min-height: 0;
+  }
+  .awqaat-assistant-intro { margin-bottom: 9px; padding-top: 0; }
+  .awqaat-assistant-intro-symbol { height: 34px; width: 34px; margin-bottom: 3px; }
+  .awqaat-assistant-intro strong { font-size: 13px; }
+  .awqaat-assistant-message { margin-bottom: 10px; gap: 6px; }
+  .awqaat-assistant-mini-icon { flex-basis: 22px; height: 22px; }
+  .awqaat-assistant-message-body {
+    max-width: min(100%, 340px);
+    padding: 10px 11px;
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: normal;
+  }
+  .awqaat-assistant-message-body p {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .awqaat-assistant-bottom { padding: 9px 10px 10px; }
+  .awqaat-assistant-suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 3px;
+    margin-bottom: 6px;
+    scrollbar-width: none;
+  }
+  .awqaat-assistant-suggestions button { flex-shrink: 0; min-height: 30px; }
+  .awqaat-assistant-compose { padding: 3px 4px 3px 10px; }
+  .awqaat-assistant-compose textarea {
+    min-height: 36px;
+    max-height: 75px;
+    resize: none;
+    font-size: 16px; /* avoid Safari input focus zoom */
+    line-height: 1.45;
+  }
+  .awqaat-assistant-send { flex-basis: 37px; width: 37px; height: 37px; }
+  .awqaat-assistant-privacy { margin-top: 5px; font-size: 9px; }
 }
-@media (max-height: 570px) {
-  .awqaat-assistant-panel { height: calc(100dvh - 165px); bottom: calc(132px + env(safe-area-inset-bottom,0px)); }
-  .awqaat-assistant-fab { bottom: calc(74px + env(safe-area-inset-bottom,0px)); }
+/* Short phones and landscape: preserve the input and the close control. */
+@media (max-width: 600px) and (max-height: 570px) {
+  .awqaat-assistant-panel {
+    bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    height: min(330px, calc(100dvh - 100px));
+    max-height: calc(100dvh - 90px);
+  }
+  .awqaat-assistant-fab { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
   .awqaat-assistant-intro { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
