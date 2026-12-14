@@ -16,6 +16,7 @@ import { QiblaCompass } from "@/components/prayer/QiblaCompass";
 import { PrayerNotificationsSetup } from "@/components/prayer/PrayerNotificationsSetup";
 import { registerPrayerServiceWorker, showForegroundPrayerNotification } from "@/lib/prayer-notifications";
 import { AzanPlayer } from "@/components/prayer/AzanPlayer";
+import { AwqaatAssistant } from "@/components/prayer/AwqaatAssistant";
 import { useNow, usePersisted, usePrayerTimes } from "@/hooks/use-prayer-times";
 import { useDeviceLocation } from "@/hooks/use-device-location";
 import { CARDS, DEFAULT_METHOD, METHODS, TZ, formatHMS, formatTime, istDateKey, istSecondsOfDay, nextPrayer, type AsrSchool, type PrayerLocation } from "@/lib/prayer";
@@ -600,6 +601,19 @@ function Index() {
         </div>
       )}
 
+
+      <AwqaatAssistant
+        lang={lang}
+        context={{
+          location: gps.location ? (lang === "ml" ? "നിലവിലെ GPS സ്ഥലം" : "GPS location") : locationLabel,
+          times: displayedTimings,
+          nextKey: next?.key,
+          nextRemainingSeconds: next?.secondsLeft,
+          nextTomorrow: next?.tomorrow,
+          h12,
+        }}
+        onNavigate={jumpTo}
+      />
 
       <nav className={cn("glass-bottom-nav", settingsOpen && "settings-nav-open")} aria-label={t("navHome") + " / " + t("settings")}>
         <span
