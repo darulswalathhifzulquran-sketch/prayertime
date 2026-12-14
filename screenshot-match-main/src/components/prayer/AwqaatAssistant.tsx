@@ -153,11 +153,13 @@ export function AwqaatAssistant({ lang, context, onNavigate }: {
             <button type="button" className="awqaat-assistant-icon-button" aria-label="Close assistant" onClick={() => setVisible(false)}><X size={19}/></button>
           </header>
           <div className="awqaat-assistant-thread" aria-live="polite" aria-relevant="additions" role="log">
-            <div className="awqaat-assistant-intro">
-              <span className="awqaat-assistant-intro-symbol"><MessageCircle size={22}/></span>
-              <strong>{copy[lang].ask}</strong>
-              <span>{copy[lang].subtitle}</span>
-            </div>
+            {messages.length === 1 && (
+              <div className="awqaat-assistant-intro">
+                <span className="awqaat-assistant-intro-symbol"><MessageCircle size={22}/></span>
+                <strong>{copy[lang].ask}</strong>
+                <span>{copy[lang].subtitle}</span>
+              </div>
+            )}
             {messages.map((m) => (
               <div key={m.id} className={"awqaat-assistant-message " + (m.role === "user" ? "from-user" : "from-assistant")}>
                 {m.role === "assistant" && <span className="awqaat-assistant-mini-icon" aria-hidden="true"><Bot size={15}/></span>}
