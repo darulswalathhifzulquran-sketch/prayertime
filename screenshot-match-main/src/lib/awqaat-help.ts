@@ -43,10 +43,10 @@ const topics: Topic[] = [
     en: "The Azan tab includes recordings by AL HAFIZ MUHAMMED NOUFAL and AL HAFIZ MUHAMMED MUHSIN, with Play/Pause, Stop and Replay. Browsers usually require a user tap to play sound. Playing one recording pauses the other. Check internet and Retry if loading fails.",
     ar: "يتوفر في قسم الأذان تسجيل الحافظ محمد نوفل والحافظ محمد محسن، مع التشغيل والإيقاف المؤقت والتوقف والإعادة. يجب الضغط على التشغيل أولاً، ويمكن إعادة المحاولة عند تعذر التحميل.",
   }},
-  { id: "notifications", words: ["notification", "notify", "alert", "reminder", "push", "background", "bell", "ഓർമ്മിപ്പ", "നോട്ടിഫ", "അറിയിപ്പ്", "അലേർട്ട്", "റിമൈൻഡ", "تنبيه", "إشعار", "تذكير"], answers: {
-    ml: "Reminders tab → Enable Azan / Enable Reminder അമർത്തുക. Browser notification permission Allow ചെയ്യുക. അഞ്ച് നിസ്കാരങ്ങൾക്കും വ്യത്യസ്ത switches ഉണ്ട്. Background delivery browser, site push backend, battery restrictions എന്നിവയെ ആശ്രയിച്ചിരിക്കുന്നു; app അടച്ചാലും എല്ലായ്പ്പോഴും notification ലഭിക്കുമെന്ന് ഉറപ്പില്ല. Preview അടുത്ത നിസ്കാരത്തെ കാണിക്കുന്നു.",
-    en: "Open Reminders → Enable Azan / Enable Reminder, allow browser notifications and select individual prayer switches. Background delivery depends on your browser, push backend and battery restrictions; notifications cannot be guaranteed when the app is closed. The preview updates to the next prayer.",
-    ar: "افتح التذكيرات وفعّل الأذان/التنبيه، واسمح بإشعارات المتصفح ثم اختر الصلوات. وصول التنبيهات في الخلفية يعتمد على المتصفح والخادم والبطارية ولا يمكن ضمانه دائماً بعد إغلاق التطبيق.",
+  { id: "notifications", words: ["notification", "notifications", "notify", "notification permission", "alerts", "alert", "reminder", "reminders", "push", "background", "bell", "notification work", "reminder work", "ഓർമ്മിപ്പ", "ഓർമ്മപ്പെടുത്തൽ", "നോട്ടിഫ", "അറിയിപ്പ്", "അലേർട്ട്", "റിമൈൻഡ", "റിമൈൻഡർ", "تنبيه", "تنبيهات", "إشعار", "إشعارات", "تذكير"], answers: {
+    ml: "Reminders പ്രവർത്തിക്കുന്നത് ഇങ്ങനെയാണ്:\n1. താഴെയുള്ള Reminders tab തുറക്കുക.\n2. Enable Azan Audio അമർത്തുക; permission ചോദിച്ചാൽ Allow നൽകുക.\n3. Fajr, Dhuhr, Asr, Maghrib, Isha switches ഉപയോഗിച്ച് ഓരോ നിസ്കാരത്തിന്റെയും reminder നിയന്ത്രിക്കാം.\n4. താഴെയുള്ള Prayer notifications ഭാഗത്ത് browser notification/background push സജ്ജമാക്കാം.\nശ്രദ്ധിക്കുക: App തുറന്നിരിക്കുമ്പോഴുള്ള audio reminder-ഉം background push-ഉം വ്യത്യസ്തമാണ്. Browser, battery restrictions, push backend എന്നിവയെ ആശ്രയിച്ച് background alert ലഭ്യത മാറും.",
+    en: "Here is how Reminders work:\n1. Open the Reminders tab at the bottom.\n2. Tap Enable Azan Audio and allow notification permission if asked.\n3. Turn the Fajr, Dhuhr, Asr, Maghrib and Isha switches on or off.\n4. Configure browser/background notifications in the Prayer notifications panel below.\nNote: In-app audio alerts and background push are different. Background delivery depends on browser, device restrictions and the push backend.",
+    ar: "طريقة عمل التذكيرات:\n1. افتح تبويب التذكيرات أسفل الصفحة.\n2. اضغط تفعيل صوت الأذان، واسمح بالإشعارات إذا طُلب منك.\n3. استخدم مفاتيح الفجر والظهر والعصر والمغرب والعشاء.\n4. اضبط إشعارات المتصفح والخلفية في قسم إشعارات الصلاة.\nتنبيه: الصوت أثناء فتح التطبيق يختلف عن إشعارات الخلفية، ويعتمد وصولها على المتصفح والجهاز وخدمة الإشعارات.",
   }},
   { id: "widget", words: ["widget", "widgets", "home screen", "homescreen", "apk", "android", "iphone", "ios", "വിഡ്ജറ്റ്", "വിജറ്റ്", "ഹോം സ്ക്രീൻ", "വിട്ജ", "ويدجت", "ودجت", "أندرويد"], answers: {
     ml: "Home Screen-ൽ site തുറക്കാതെ Prayer Times കാണാൻ Android native Widget companion APK ആവശ്യമാണ്. വെബ്സൈറ്റ് PWA Install മാത്രം ചെയ്താൽ native Widget വരില്ല. GitHub Actions-ൽ test APK build ചെയ്തിട്ടുണ്ട്; signed public release അല്ല. Companion install ചെയ്ത ശേഷം Home Screen long-press → Widgets → JAMIA AWQAAT → Next Prayer / Full Prayer Times തിരഞ്ഞെടുക്കാം. iPhone WidgetKit version നിലവിൽ ലഭ്യമല്ല.",
@@ -97,7 +97,7 @@ export function detectHelpLang(message: string, preference: Lang): Lang {
   if (/[a-z]/i.test(message)) {
     // Typical Malayalam typed in Latin script (Manglish) should not
     // unexpectedly switch the answer to English.
-    if (/\b(enth|entha|engane|evide|eppol|ippo|ini|nammude|niskar|niskarath|namaskara|samayam|thaa|cheyy|kitt|aak|varunn|onnu|venam|undo|alle|illa|paray|sheri)\w*/i.test(message)) return "ml";
+    if (/\b(enth|entha|engane|enghane|enganey|evide|eppol|ippo|ini|nammude|niskar|niskarath|namaskara|samayam|thaa|cheyy|kitt|aak|varunn|onnu|venam|undo|alle|illa|paray|sheri|ariy|patt|aayir|aakunn|engina)\w*/i.test(message)) return "ml";
     if (/\b(how|what|why|where|which|when|please|can you|tell me|show me)\b/i.test(message)) return "en";
     return preference;
   }
@@ -108,7 +108,14 @@ function normalize(s: string) {
 }
 function contains(s: string, term: string) {
   const t = normalize(term);
-  if (/^[a-z0-9 ]+$/.test(t)) return (" " + s.replace(/[^a-z0-9]+/g, " ") + " ").includes(" " + t + " ");
+  // Normalize ASCII word boundaries and common plural forms, so e.g.
+  // "Reminders enganeyaanu work aakunnath?" matches reminder help.
+  // Malayalam/Arabic continue using substring matches for inflected words.
+  if (/^[a-z0-9 ]+$/.test(t)) {
+    const normalized = " " + s.replace(/[^a-z0-9]+/g, " ") + " ";
+    const variants = t.includes(" ") ? [t] : [t, t + "s", t + "es"];
+    return variants.some((variant) => normalized.includes(" " + variant + " "));
+  }
   return s.includes(t);
 }
 function any(s: string, terms: string[]) { return terms.some((t) => contains(s,t)); }
@@ -119,12 +126,22 @@ export function answerAppQuestion(question: string, ctx: HelpContext = {}, prefe
   const lang = detectHelpLang(question,preferred);
   const q=normalize(question);
   if (!q || any(q,["hello","hi","hey","salam","ഹലോ","ഹായ്","സലാം","مرحبا","السلام"])) return {text:greetings[lang],topic:"welcome"};
+  // Feature how-to questions should not be mistaken for prayer-time lookups.
+  // Ranking is resolved first so "prayer reminders" opens reminder help.
+  const ranked = topics.map((topic) => ({
+    topic,
+    score: topic.words.reduce((sum,word) => sum + (contains(q,word) ? (word.length > 8 ? 3 : 2) : 0), 0),
+  })).sort((a,b) => b.score - a.score);
+  const matched = ranked[0]?.score ? ranked[0].topic : undefined;
+  const howTo = /\b(how|works?|working|enable|disable|turn|use|change|activate|configure|help|setup|setting|set up)\b|\b(engane|enghane|enganey|aakun|cheyy|prashn)\w*|എങ്ങനെ|പ്രവർത്തി|ഓൺ|അനുവദി|كيف|يعمل|تشغيل/iu.test(q);
+  const exactTimeAsk = any(q, ["what time", "when", "എപ്പോൾ", "എത്ര മണി", "متى"]);
+  if (matched && howTo && !exactTimeAsk) return { topic: matched.id, text: matched.answers[lang] };
   const nextAsked=any(q,["next","upcoming","ഇനി","അടുത്ത","വരാനുളള","വരാനുള്ള","التالي","القادمة"]);
   const timeAsked=any(q,["time","timing","when","now","today","prayer","namaz","niskaram","സമയം","നിസ്കാര","നമസ്കാര","എപ്പോൾ","ഇന്ന്","متى","وقت","مواقيت","الصلاة"]);
   const prayer=prayerNames.find((p)=>any(q,p.names));
   const f=(v?:string)=>v?formatTime(v,ctx.h12 ?? true):null;
   const place=ctx.location || (lang==="ml"?"തിരഞ്ഞെടുത്ത സ്ഥലം":lang==="ar"?"الموقع المختار":"selected location");
-  if(prayer && (timeAsked || q.length<22)) {
+  if(prayer && !matched && (timeAsked || q.length<22)) {
     const time=f(ctx.times?.[prayer.key]);
     if(!time) return {topic:"specific-time",text:lang==="ml"?"ഈ നിസ്കാരസമയം ഇപ്പോൾ ലഭ്യമല്ല. സ്ഥലം തിരഞ്ഞെടുക്കുക; Internet/Prayer Times പരിശോധിക്കുക.":lang==="ar"?"وقت هذه الصلاة غير متوفر، اختر الموقع وتحقق من الإنترنت.":"That prayer time is not available. Select your location and check Prayer Times."};
     return {topic:"specific-time",text:lang==="ml"?place+" — "+prayer.label.ml+" സമയം "+time+" (IST). പ്രാദേശിക പള്ളി സമയവുമായി ചെറിയ വ്യത്യാസം വരാം.":lang==="ar"?"موعد "+prayer.label.ar+" في "+place+": "+time+" (بتوقيت الهند). قد يختلف عن المسجد المحلي.":prayer.label.en+" in "+place+": "+time+" (IST). Your local mosque schedule may differ."};
@@ -136,12 +153,11 @@ export function answerAppQuestion(question: string, ctx: HelpContext = {}, prefe
     const tomorrow=ctx.nextTomorrow?(lang==="ml"?"നാളെ ":lang==="ar"?"غداً ":"tomorrow "):"";
     return {topic:"next",text:lang==="ml"?"അടുത്ത നിസ്കാരം "+tomorrow+p.label.ml+" ആണ്. "+(remain?"ബാക്കി: "+remain+".":""):lang==="ar"?"الصلاة القادمة "+tomorrow+p.label.ar+". "+(remain?"المتبقي "+remain:""):"Next prayer: "+tomorrow+p.label.en+". "+(remain?"Remaining: "+remain:"")};
   }
-  if(timeAsked && any(q,["prayer","time","timing","namaz","niskaram","സമയം","നിസ്കാര","നമസ്കാര","مواقيت","الصلاة","وقت"])) {
+  if(timeAsked && !matched && any(q,["prayer","time","timing","namaz","niskaram","സമയം","നിസ്കാര","നമസ്കാര","مواقيت","الصلاة","وقت"])) {
     if(!ctx.times) return {topic:"all-times",text:lang==="ml"?"Prayer Times load ചെയ്തിട്ടില്ല. State/District/GPS തിരഞ്ഞെടുക്കുകയും network പരിശോധിക്കുകയും ചെയ്യുക.":lang==="ar"?"المواقيت غير متوفرة؛ اختر الموقع وتحقق من الاتصال.":"Prayer Times haven't loaded. Select a location and check the connection."};
     const rows=prayerNames.map((p)=>p.label[lang]+": "+(f(ctx.times?.[p.key])||"--:--"));
     return {topic:"all-times",text:(lang==="ml"?place+" — ഇന്നത്തെ നിസ്കാരസമയങ്ങൾ (IST):":lang==="ar"?"مواقيت اليوم في "+place+" (بتوقيت الهند):":"Prayer times in "+place+" (IST):")+"\n"+rows.join("\n")};
   }
-  const ranked=topics.map((topic)=>({topic,score:topic.words.reduce((sum,w)=>sum+(contains(q,w)?(w.length>8?3:2):0),0)})).sort((a,b)=>b.score-a.score);
-  if(ranked[0] && ranked[0].score>0) return {topic:ranked[0].topic.id,text:ranked[0].topic.answers[lang]};
+  if (matched) return { topic: matched.id, text: matched.answers[lang] };
   return {topic:"unknown",text:lang==="ml"?"JAMIA AWQAAT-ലെ ഏത് feature-നെയാണ് ചോദ്യം സംബന്ധിക്കുന്നത്? Prayer Times, GPS, Qibla, Azan, Reminders, Widgets, Settings, Stopwatch എന്നിവയെക്കുറിച്ച് ചോദിക്കാം. അറിയാത്ത കാര്യങ്ങൾ ഊഹിച്ചുപറയില്ല.":lang==="ar"?"أي ميزة في JAMIA AWQAAT تقصد؟ اسأل عن مواقيت الصلاة والموقع والقبلة والأذان والتنبيهات والودجت والإعدادات. لا أخمّن ما لا أعلمه.":"Which JAMIA AWQAAT feature do you mean? Ask about Prayer Times, GPS, Qibla, Azan, Reminders, Widgets, Settings or Stopwatch. I won't guess unknown facts."};
 }
