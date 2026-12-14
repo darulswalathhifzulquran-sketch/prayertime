@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
@@ -20,18 +21,29 @@ public final class WidgetUpdates {
     public static final String REFRESH="com.jamiaawqaat.widget.REFRESH";
     private static final ExecutorService POOL=Executors.newSingleThreadExecutor();
     private WidgetUpdates() {}
-    public static void refresh(Context context) {
+    public static void refresh(Context context) { refresh(context, null); }
+
+    /**
+     * A widget update is delivered as a broadcast. Hold the broadcast
+     * with goAsync() until remote network + RemoteViews updates finish,
+     * otherwise Android may kill the process immediately after onReceive.
+     */
+    public static void refresh(Context context, BroadcastReceiver.PendingResult pending) {
         Context app=context.getApplicationContext();
         POOL.execute(() -> {
-            Map<String,String> today=null, tomorrow=Collections.emptyMap();
-            String error=null;
-            LocalDate date=ZonedDateTime.now(PrayerClock.INDIA).toLocalDate();
             try {
-                today=PrayerApi.fetch(app,date);
-                try { tomorrow=PrayerApi.fetch(app,date.plusDays(1)); }
-                catch(Exception ignore) { /* today's times still useful */ }
-            } catch(Exception failed) { error="Prayer times unavailable · retry"; }
-            render(app,today,tomorrow,error);
+                Map<String,String> today=null, tomorrow=Collections.emptyMap();
+                String error=null;
+                LocalDate date=ZonedDateTime.now(PrayerClock.INDIA).toLocalDate();
+                try {
+                    today=PrayerApi.fetch(app,date);
+                    try { tomorrow=PrayerApi.fetch(app,date.plusDays(1)); }
+                    catch(Exception ignore) { /* today's times still useful */ }
+                } catch(Exception failed) { error="Prayer times unavailable · retry"; }
+                render(app,today,tomorrow,error);
+            } finally {
+                if(pending!=null) pending.finish();
+            }
         });
     }
     private static void render(Context context, Map<String,String> today,
@@ -66,7 +78,7 @@ public final class WidgetUpdates {
                 int[] ids={R.id.time_fajr,R.id.time_dhuhr,R.id.time_asr,R.id.time_maghrib,R.id.time_isha};
                 for(int i=0;i<PrayerClock.NAMES.length;i++)
                     v.setTextViewText(ids[i],today==null?"--:--":
-                        PrayerClock.display(today.get(PrayerClock.NAMES[i])));
+                        today.get(PrayerClock.NAMES[i]));
             } else {
                 v.setTextViewText(R.id.widget_next,next==null?"Unavailable":next.name);
                 v.setTextViewText(R.id.widget_next_time,next==null?"--:--":
