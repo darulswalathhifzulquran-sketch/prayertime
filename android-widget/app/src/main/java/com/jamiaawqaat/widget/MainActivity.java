@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
         school=spinner(root,new String[]{"Shafi'i (standard)","Hanafi"});
         school.setSelection(WidgetPreferences.school(this));
         button(root,"Save settings & refresh",this::save,true);
-        button(root,"Use current device location",this::useGps,false);
+        button(root,"Use recent device GPS location",this::useGps,false);
         gap(root,18);
         label(root,"Add to Home Screen",18,Color.WHITE,true);
         button(root,"Add Next Prayer widget · 2×2",()->pin(SmallPrayerWidget.class),true);
@@ -98,7 +98,7 @@ public class MainActivity extends Activity {
     }
     private Spinner spinner(LinearLayout root,String[] choices){
         Spinner v=new Spinner(this);
-        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,android.R.layout.simple_spinner_item,choices);
+        ArrayAdapter<String> adapter=new ArrayAdapter<>(this,R.layout.awqaat_spinner_item,choices);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         v.setAdapter(adapter);
         v.setBackground(fill(Color.rgb(37,80,87)));
