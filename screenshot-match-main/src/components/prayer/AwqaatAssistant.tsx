@@ -68,7 +68,7 @@ export function AwqaatAssistant({ lang, context, onNavigate }: {
     }
   }, [lang]); // Only update the initial greeting; keep conversation intact.
 
-  useEffect(() => { if (visible) bottom.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages, busy, visible]);
+  useEffect(() => { if (visible && typeof bottom.current?.scrollIntoView === "function") bottom.current.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, [messages, busy, visible]);
   useEffect(() => { if (visible) box.current?.focus(); }, [visible]);
 
   const reset = () => {
@@ -163,6 +163,9 @@ export function AwqaatAssistant({ lang, context, onNavigate }: {
                 {m.role === "assistant" && <span className="awqaat-assistant-mini-icon" aria-hidden="true"><Bot size={15}/></span>}
                 <div className="awqaat-assistant-message-body">
                   <p dir="auto">{m.text}</p>
+                  {m.role === "assistant" && m.id !== 0 && (
+                    <span className="awqaat-assistant-reply-source">{m.source === "ai" ? "AI" : "App guide"}</span>
+                  )}
                   {m.role === "assistant" && m.topic && destination[m.topic] && (
                     <button type="button" className="awqaat-assistant-navigate"
                       onClick={() => { setVisible(false); onNavigate(destination[m.topic!]!); }}>
