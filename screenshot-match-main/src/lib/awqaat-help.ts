@@ -94,7 +94,13 @@ const prayerNames: Array<{ key: Exclude<PrayerKey, "Sunrise">; names: string[]; 
 export function detectHelpLang(message: string, preference: Lang): Lang {
   if (/[ഀ-ൿ]/u.test(message)) return "ml";
   if (/[ء-ي]/u.test(message)) return "ar";
-  if (/[a-z]/i.test(message)) return "en";
+  if (/[a-z]/i.test(message)) {
+    // Typical Malayalam typed in Latin script (Manglish) should not
+    // unexpectedly switch the answer to English.
+    if (/\b(enth|entha|engane|evide|eppol|ippo|ini|nammude|niskar|niskarath|namaskara|samayam|thaa|cheyy|kitt|aak|varunn|onnu|venam|undo|alle|illa|paray|sheri)\w*/i.test(message)) return "ml";
+    if (/\b(how|what|why|where|which|when|please|can you|tell me|show me)\b/i.test(message)) return "en";
+    return preference;
+  }
   return preference;
 }
 function normalize(s: string) {
