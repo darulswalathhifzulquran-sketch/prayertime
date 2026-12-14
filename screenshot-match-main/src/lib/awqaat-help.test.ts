@@ -54,6 +54,24 @@ describe("AWQAAT assistant grounding", () => {
     expect(reply.topic).toBe("unknown");
     expect(reply.text).toContain("Which");
   });
+  it("answers the exact Manglish Reminders question from mobile instead of generic fallback", () => {
+    const question = "Reminders enganeyaanu work aakunnath?";
+    expect(detectHelpLang(question, "en")).toBe("ml");
+    const reply = answerAppQuestion(question, ctx, "en");
+    expect(reply.topic).toBe("notifications");
+    expect(reply.text).toContain("Reminders tab");
+    expect(reply.text).toContain("Fajr");
+    expect(reply.text).not.toContain("ഏത് feature");
+  });
+  it("recognizes plural Reminders and Notifications in regular English", () => {
+    expect(answerAppQuestion("How do Reminders work?", ctx, "en").topic).toBe("notifications");
+    expect(answerAppQuestion("How can I enable notifications?", ctx, "en").topic).toBe("notifications");
+    expect(answerAppQuestion("How do prayer reminders work?", ctx, "en").topic).toBe("notifications");
+  });
+  it("keeps direct prayer-time lookup intact", () => {
+    expect(answerAppQuestion("today's prayer times", ctx, "en").topic).toBe("all-times");
+    expect(answerAppQuestion("Asr time", ctx, "en").text).toContain("3:46 PM");
+  });
   it("helps with Qibla permissions", () => {
     const reply = answerAppQuestion("ഖിബ്ല എങ്ങനെ?", ctx, "ml");
     expect(reply.topic).toBe("qibla");
