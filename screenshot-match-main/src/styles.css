@@ -2891,3 +2891,5 @@
   .awqaat-assistant-fab { transition: none; }
   .awqaat-assistant-thread { scroll-behavior: auto; }
 }
+
+.awqaat-assistant-reply-source {display:block;margin-top:7px;color:#9bb8bb;font-size:9px;line-height:1.4;letter-spacing:.065em;text-transform:uppercase;font-weight:700;}
