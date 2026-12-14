@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JAMIA AWQAAT</string>
+    <string name="widget_small_description">Next prayer and its time, updated automatically</string>
+    <string name="widget_large_description">Today’s five prayer times and the next prayer</string>
+</resources>

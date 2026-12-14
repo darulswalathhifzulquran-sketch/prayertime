@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:orientation="vertical"
+    android:padding="13dp" android:background="@drawable/widget_background"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <TextView android:id="@+id/widget_brand"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="JAMIA AWQAAT" android:textColor="#CDE4DF"
+        android:textSize="10sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/widget_city"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="5dp" android:text="Malappuram · HQ reference"
+        android:textColor="#C0D9DC" android:textSize="10sp"
+        android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/widget_next_label"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="9dp" android:text="NEXT PRAYER"
+        android:textColor="#A4DDCA" android:textSize="10sp"/>
+    <TextView android:id="@+id/widget_next"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Loading…" android:textColor="#FFFFFF"
+        android:textSize="21sp" android:textStyle="bold"
+        android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/widget_next_time"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="--:--" android:textColor="#FFFFFF"
+        android:textSize="17sp" android:textStyle="bold"/>
+    <TextView android:id="@+id/widget_footer"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="5dp" android:text="Tap to open"
+        android:textColor="#B5CACD" android:textSize="9sp"/>
+</LinearLayout>
